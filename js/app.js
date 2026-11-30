@@ -271,7 +271,6 @@ function viewHome() {
   }
   app.innerHTML = `
   <section class="hero frame">
-    <img src="img/hero-wide.jpg" alt="" fetchpriority="high">
     <div class="hero-body">
       <p class="kicker">Create a class</p>
       <h1>Build the loadout. <em>Equip every slot.</em></h1>

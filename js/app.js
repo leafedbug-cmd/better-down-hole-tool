@@ -765,9 +765,13 @@ function renderBuild(rm, focusNext) {
     } else if (activeRow.status === 'skip') {
       centerBodyHtml = `${headHtml}<div class="parts-body"><div class="rd-note"><span><b>Optional slot skipped:</b> Nothing fits or is required before this slot.</span></div></div>`;
     } else if (activeRow.status === 'blocked') {
-      centerBodyHtml = `${headHtml}<div class="parts-body"><div class="rd-note is-warn" style="border-left-color:var(--danger)"><div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+      const review = rows.slice(0, activeIdx).reverse().find((row) =>
+        row.sec.name !== 'Drill Pipe' && (row.status === 'pending' ||
+          (row.status === 'done' && row.cands.length > 1)));
+      centerBodyHtml = `${headHtml}<div class="parts-body"><div class="rd-note is-warn" role="status" style="border-left-color:var(--danger)"><div style="display:flex;flex-direction:column;gap:8px;min-width:0;flex:1;overflow-wrap:anywhere">
         <span><b>Needs changes:</b> ${s.name === 'Drill Pipe' ? 'The pipe selected in Step 02 cannot connect to the current rig-side parts.' : 'No compatible end tool is listed for this configuration.'}</span>
-        <a class="btn btn-outline btn-sm" href="#/pipe/${cfg.m}">Change Pipe →</a></div></div></div>`;
+        ${review ? `<button type="button" class="btn btn-outline" style="min-height:48px;height:auto;white-space:normal" data-slot="${review.sec.id}">Review ${esc(review.sec.name)}</button>` : ''}
+        <a class="btn btn-outline" style="min-height:48px" href="#/pipe/${cfg.m}">Change Pipe →</a></div></div></div>`;
     } else {
       const candParts = activeRow.cands.map((o) => P[o.id]).filter(Boolean);
       const brandCounts = new Map();

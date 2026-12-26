@@ -793,7 +793,10 @@ function renderBuild(rm, focusNext) {
               ${soils.map((soil) => `<button type="button" class="filter-chip" data-filter-soil="${esc(soil)}" aria-pressed="${filter.soil === soil}">${esc(soil)}</button>`).join('')}</div>` : ''}
           </div>`
         : '';
-      centerBodyHtml = `${headHtml}${toolbarHtml}<div class="parts-body" id="slot-candidates-wrap">${renderActiveSlotCandidates(rm, rows, activeRow, P, cfg)}</div>`;
+      const warning = activeRow.adapterConflict
+        ? `<div class="rd-note is-warn" role="alert"><span><b>Check adapter fit.</b> The selected adapter does not match ${activeRow.adapterConflict.map(id => esc(P[id].pn || P[id].name)).join(', ')}. Review the adapter or split these tools into separate loadouts.</span></div>`
+        : '';
+      centerBodyHtml = `${headHtml}${warning}${toolbarHtml}<div class="parts-body" id="slot-candidates-wrap">${renderActiveSlotCandidates(rm, rows, activeRow, P, cfg)}</div>`;
     }
   }
 
@@ -803,7 +806,7 @@ function renderBuild(rm, focusNext) {
       <div class="panel-head"><h2>Equipped</h2><span class="panel-head-meta">${allItems.length} lines · ${totalPieces} pcs</span></div>
       <div class="bom-readiness ${ready ? 'is-ready' : 'is-draft'}">
         <b>${ready ? 'READY FOR DISPATCH' : 'INCOMPLETE DRAFT'}</b>
-        <span>${ready ? `All ${rows.length} slots verified and thread-matched.` : `${openCount} slot${openCount === 1 ? '' : 's'} still open in string.`}</span>
+        <span>${ready ? `All ${rows.length} slots filled. Confirm fit with the manufacturer.` : `${openCount} slot${openCount === 1 ? '' : 's'} still open in string.`}</span>
       </div>
       <ul class="mini-list bom-items" id="desktop-bom-list">${allItems.map((l) => renderBomItemHtml(l)).join('') || '<li class="muted" style="padding:14px">No slots filled yet</li>'}</ul>
       <div class="bom-foot">
@@ -925,7 +928,7 @@ function openEquippedSheet(rm) {
     const totalPieces = allItems.reduce((sum, l) => sum + l.qty, 0);
     $('#eq-sheet-body', sh).innerHTML = `
       <div class="rd-note ${ready ? 'is-ready' : 'is-warn'}">
-        <span><b>${ready ? 'READY FOR DISPATCH' : 'INCOMPLETE DRAFT'}</b> · ${ready ? `All ${rows.length} slots verified (${totalPieces} pcs).` : `${openCount} slot${openCount === 1 ? '' : 's'} open.`}</span>
+        <span><b>${ready ? 'READY FOR DISPATCH' : 'INCOMPLETE DRAFT'}</b> · ${ready ? `All ${rows.length} slots filled (${totalPieces} pcs).` : `${openCount} slot${openCount === 1 ? '' : 's'} open.`}</span>
       </div>
       <ul class="mini-list bom-items" style="padding:0;overflow:visible">${allItems.map((l) => renderBomItemHtml(l)).join('') || '<li class="muted">No parts equipped yet.</li>'}</ul>`;
     $$('[data-dq]', sh).forEach((b) => b.addEventListener('click', () => {
@@ -1265,7 +1268,7 @@ async function viewSummary(q, isCurrent = () => true) {
           <button type="button" class="btn btn-primary btn-sm" data-done>${ICON.save} ${saveLabel}</button>
         </div>
       </div>
-      ${!ready ? `<div class="note rd-note is-warn"><span>${blocked ? `<b>Needs changes in ${esc(blocked.sec.name)}.</b>` : pending.length ? `<b>${pending.length} slot${pending.length > 1 ? 's' : ''} still open.</b>` : '<b>Compatible tooling is unavailable.</b>'} <a class="no-print" href="${buildHref}">Edit loadout</a></span></div>` : ''}
+      ${!ready ? `<div class="note rd-note is-warn"><span>${rows.some(r => r.adapterConflict) ? '<b>Review the end tool and adapter fit.</b>' : blocked ? `<b>Needs changes in ${esc(blocked.sec.name)}.</b>` : pending.length ? `<b>${pending.length} slot${pending.length > 1 ? 's' : ''} still open.</b>` : '<b>Compatible tooling is unavailable.</b>'} <a class="no-print" href="${buildHref}">Edit loadout</a></span></div>` : ''}
       <ul class="lines bom-table">
         <li class="bom-table-head"><span>Preview</span><span>String Slot</span><span>Brand &amp; Part Description</span><span>Part #</span><span style="text-align:right">Quantity</span></li>
         ${allItems.map((l) => {
@@ -1300,7 +1303,7 @@ async function viewSummary(q, isCurrent = () => true) {
     <aside class="sum-aside summary-aside no-print">
       <div class="cta dispatch-card"${brandAttr(m?.brand)}>
         <h2>${ready ? 'Dispatch &amp; export' : 'Keep this draft'}</h2>
-        <p class="small muted">${ready ? 'Save the class to your drill in My rigs, or share the verified BOM.' : 'Finish equipping the loadout to unlock crew sharing.'}</p>
+        <p class="small muted">${ready ? 'Save the class to your drill in My rigs, or share the parts list.' : 'Finish equipping the loadout to unlock crew sharing.'}</p>
         ${!ready ? '<div class="dispatch-gate-note">Sharing (Copy, Link, SMS, Email) unlocks once all required string slots are filled.</div>' : ''}
         <div class="dispatch-grid">
           ${ready ? `<button type="button" class="btn btn-primary btn-sm" id="q-copy">${ICON.link}Copy list</button>

@@ -107,6 +107,16 @@ export function compute(rm, cfg) {
       const a = L.accs.find((a) => needs.some((R) => compat(P[a], R)));
       if (a) { L.accChoice = a; L.row.acc[L.part.id] = { id: a, auto: true }; }
     }
+    // A candidate may fit via an available adapter that is absent from the
+    // actual parts list. Keep conflicting picks visible for correction.
+    if (i === n - 1 && F && F.some((L) => L.accChoice > 0)) {
+      const unmatched = row.sel.filter((id) => !F.some((L) =>
+        compat(L.accChoice > 0 ? P[L.accChoice] : L.part, P[id])));
+      if (unmatched.length) {
+        row.adapterConflict = unmatched;
+        row.status = 'pending';
+      }
+    }
     if (row.sel.length) {
       const items = row.sel.map((id) => {
         const opt = s.opts.find((o) => o.id === id), accs = opt.acc || [];
